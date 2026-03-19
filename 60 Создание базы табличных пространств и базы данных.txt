@@ -1,0 +1,56 @@
+DBA Postgresql 18.3
+1 Подключение к кластеру
+-user igor
+-password Mironchik1
+-database template1
+2 Создай табличное пространство users_meta в каталоге /u03
+3 Создай табличное пространство users в каталоге /u04
+4 Создай базу данных test в табличном пространстве users_meta
+5 Для базы данных test определи табличное пространство users по умолчанию
+6 Создай пользователя u пароль Mironchik1
+- Предоставь пользователю право работать только в базе данных test в схемах SH и SCOTT
+7 Создай пользователя pg как суперпользователя кластера
+----------------
+Результат
+-------------------
+-- 1. Подключение к кластеру (выполняется из командной строки или psql)
+-- psql -U igor -d template1 -h localhost -W
+-- Пароль: Mironchik1
+
+-- 2. Создание табличного пространства users_meta в каталоге /u03
+CREATE TABLESPACE users_meta LOCATION '/u03';
+
+-- 3. Создание табличного пространства users в каталоге /u04
+CREATE TABLESPACE users LOCATION '/u04';
+
+-- 4. Создание базы данных test в табличном пространстве users_meta
+CREATE DATABASE test OWNER igor TABLESPACE users_meta;
+
+-- 5. Определение табличного пространства users по умолчанию для базы данных test
+-- Это делается через ALTER DATABASE после создания БД
+ALTER DATABASE test SET default_tablespace = users;
+
+-- 6. Создание пользователя u с паролем и ограничением прав
+CREATE USER u WITH PASSWORD 'Mironchik1';
+
+-- Предоставление подключения к базе данных test
+GRANT CONNECT ON DATABASE test TO u;
+
+-- Переключение на базу данных test для настройки прав в схемах (это нужно выполнять в контексте БД test)
+-- Далее выполняется уже в БД test:
+\c test
+
+-- Предоставление прав на использование схем SH и SCOTT
+GRANT USAGE ON SCHEMA "SH" TO u;
+GRANT USAGE ON SCHEMA "SCOTT" TO u;
+
+-- При необходимости дать право создавать объекты в схемах:
+-- GRANT CREATE ON SCHEMA "SH" TO u;
+-- GRANT CREATE ON SCHEMA "SCOTT" TO u;
+
+-- Также можно выдать права на таблицы, если требуется (по умолчанию только USAGE — просмотр/доступ)
+-- Например:
+-- GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA "SH" TO u;
+
+-- 7. Создание суперпользователя pg
+CREATE USER pg WITH SUPERUSER PASSWORD 'Mironchik1';

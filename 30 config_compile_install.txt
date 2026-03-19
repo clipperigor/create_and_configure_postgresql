@@ -1,0 +1,67 @@
+DBA Postgresql
+0 все действия от имени пользователя pg
+1 каталог пользователя pg - каталог ~/install/
+- перейди в каталог исходных кодов
+2 сконфигурируй с параметрами
+-размер блока 8k
+-размер сегмента 16GB
+-Каталог инсталяции /opt/postgresql
+-Предусмотри запуск сервера из systemd
+-Предусмотри поддержку XML
+-Предусмотри работу с архиватором
+3 Если необходимо - добавь недостающие зависимости
+4 Выполни компиляцию исходных кодов и всех расширений
+5 Выполни инсталяцию сервера и всех расширений
+------
+Результат
+------------
+# Переход в домашний каталог пользователя pg и создание каталога install, если он не существует
+cd ~
+mkdir -p ~/install
+cd ~/install
+------------------
+#Необходимые пакеты
+------
+sudo dnf install -y bzip2\
+ gcc\
+ gcc-c++\
+ readline-devel\
+ zlib-devel\
+ bison\
+ flex\
+ libxml2-devel\
+ openssl-devel\
+ perl-core\
+ perl-devel\
+ pam-devel\
+ openldap-devel\
+ cyrus-sasl-devel\
+ libicu-devel\
+ systemd-devel-*
+
+------------------
+#Конфигурация
+------------------
+./configure \
+    --prefix=/opt/postgresql \
+    --with-blocksize=8 \
+    --with-segsize=16 \
+    --with-systemd \
+    --with-libxml \
+    --with-zlib \
+    --with-openssl \
+    --with-pam \
+    --with-ldap \
+    --with-icu
+------------------------------------------
+# Компиляция (используйте -j для ускорения на многоядерных системах)
+make -j$(nproc)
+
+# Установка
+sudo make install
+
+# Установка расширений (contrib)
+cd contrib
+make -j$(nproc)
+sudo make install
+

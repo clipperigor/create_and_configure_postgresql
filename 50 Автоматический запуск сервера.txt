@@ -1,0 +1,54 @@
+SYSADMIN
+REDOS 8.2
+1 Создай скрипт systemd для автоматического запуска сервера
+- каталог сервера /opt/postgresql
+- каталог размещения кластера /u01
+- сервис должен стартовать от имени пользователя pg
+2 Напиши команды регистрации сервиса, запуска и останова
+
+----------
+Результат
+-----------
+
+[Unit]
+Description=PostgreSQL Database Server
+After=syslog.target network.target
+
+[Service]
+Type=forking
+User=pg
+Group=pg
+Environment=PGDATA=/u01
+ExecStart=/opt/postgresql/bin/pg_ctl -D /u01 start -w -t 300
+ExecStop=/opt/postgresql/bin/pg_ctl -D /u01 stop -m fast
+ExecReload=/opt/postgresql/bin/pg_ctl -D /u01 reload
+PIDFile=/u01/postmaster.pid
+TimeoutSec=300
+
+# Ограничения и безопасность (опционально)
+WorkingDirectory=/u01
+
+[Install]
+WantedBy=multi-user.target
+----------------------------------
+# Перезагрузить демон systemd после создания файла
+sudo systemctl daemon-reexec
+sudo systemctl daemon-reload
+
+# Включить автозапуск при загрузке системы
+sudo systemctl enable postgresql.service
+
+# Запустить сервис
+sudo systemctl start postgresql
+
+# Остановить сервис
+sudo systemctl stop postgresql
+
+# Перезапустить сервис
+sudo systemctl restart postgresql
+
+# Проверить статус
+sudo systemctl status postgresql
+
+# Просмотр логов
+sudo journalctl -u postgresql.service -f
